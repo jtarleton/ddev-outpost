@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#ddev-generated
+## Description: Pull a remote environment's DB, code and files (Outpost)
+## Usage: outpost [status|sources|pull|undo|snapshots|history|config] [flags]
+## Example: "ddev outpost status"\n"ddev outpost sources"\n"ddev outpost pull --from prod --db"\n"ddev outpost pull --from prod --db --mode match"\n"ddev outpost undo"
+## ExecRaw: true
+
+bin=/var/www/html/.ddev/outpost/bin/outpostd
+if [ ! -x "$bin" ]; then
+  echo "outpostd isn't installed; run: ddev add-on get jtarleton/ddev-outpost" >&2
+  exit 1
+fi
+exec "$bin" "$@"

@@ -1,0 +1,20 @@
+#ddev-generated
+# Outpost: pulls a remote environment's DB, code and files into this project.
+# outpostd serves its API on 8765 in the web container; the router exposes it
+# as https://<project>.ddev.site:8766 (bearer secret in .ddev/outpost/secret).
+web_extra_daemons:
+  - name: outpostd
+    command: /var/www/html/.ddev/outpost/daemon.sh
+    directory: /var/www/html
+
+web_extra_exposed_ports:
+  - name: outpost
+    container_port: 8765
+    http_port: 8765
+    https_port: 8766
+
+hooks:
+  post-start:
+    # The host's ~/.aws is mounted read-only at /mnt/outpost-aws; the AWS SDK
+    # also looks for SSO token caches under ~/.aws, so link it there.
+    - exec: '[ -e "$HOME/.aws" ] || ln -s /mnt/outpost-aws "$HOME/.aws"'

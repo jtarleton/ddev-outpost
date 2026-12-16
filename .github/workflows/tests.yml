@@ -1,0 +1,45 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *" # nightly: catches DDEV and image changes
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck commands/web/outpost outpost/*.sh
+
+  e2e:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        ddev_version: [stable, HEAD]
+    steps:
+      - uses: actions/checkout@v4
+      # Build outpostd from source so tests don't depend on a release.
+      - uses: actions/checkout@v4
+        with:
+          repository: jtarleton/outpost
+          path: outpost-src
+      - uses: actions/setup-go@v5
+        with: { go-version-file: outpost-src/go.mod }
+      - run: |
+          cd outpost-src
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/outpostd" ./cmd/outpostd
+          echo "OUTPOST_BINARY=$RUNNER_TEMP/outpostd" >> "$GITHUB_ENV"
+      - uses: ddev/github-action-add-on-test@v2
+        with:
+          ddev_version: ${{ matrix.ddev_version }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          addon_repository: ${{ env.GITHUB_REPOSITORY }}
+          addon_ref: ${{ env.GITHUB_REF }}

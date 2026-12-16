@@ -1,0 +1,86 @@
+# ddev-outpost
+
+DDEV add-on for [Outpost](https://github.com/jtarleton/outpost). Outpost pulls
+a remote Drupal environment's database, code and files into this DDEV
+project. It reads from remotes only, sanitizes production data before
+anything else runs, and snapshots first so `ddev outpost undo` always
+works.
+
+## Install
+
+    ddev add-on get jtarleton/ddev-outpost
+    ddev restart
+
+This installs:
+
+- `outpostd`, downloaded from the Outpost GitHub release for your
+  architecture and checksum-verified, into `.ddev/outpost/bin/`.
+- The `ddev outpost …` command.
+- A supervised daemon (`web_extra_daemons`) serving the API at
+  `https://<project>.ddev.site:8766`. It idles until `.outpost.yml` exists.
+- A read-only mount of the host's `~/.aws`.
+
+To use a local build before a release exists:
+
+    GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -o /tmp/outpostd ./cmd/outpostd   # in the outpost repo
+    OUTPOST_BINARY=/tmp/outpostd ddev add-on get jtarleton/ddev-outpost
+
+## Credentials
+
+Credentials stay on the host. Outpost picks an AWS profile by name and never
+reads keys from config.
+
+    aws configure sso --profile outpost      # or: aws configure --profile outpost
+    echo 'AWS_PROFILE=outpost' >> .ddev/.env
+    echo 'GITHUB_TOKEN=…' >> .ddev/.env      # for the GitHub Deployments version probe
+    ddev restart
+
+The profile needs nothing beyond this minimal IAM policy:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::BUCKET",
+      "Condition": { "StringLike": { "s3:prefix": ["prod/db/*", "stage/db/*", "prod/files/*"] } } },
+    { "Effect": "Allow", "Action": "s3:GetObject",
+      "Resource": ["arn:aws:s3:::BUCKET/prod/db/*", "arn:aws:s3:::BUCKET/stage/db/*", "arn:aws:s3:::BUCKET/prod/files/*"] }
+  ]
+}
+```
+
+A code pull over SSH needs `ddev auth ssh`.
+
+## Use
+
+    ddev outpost status
+    ddev outpost sources
+    ddev outpost pull --from prod --db                 # snapshot → import → sanitize → drush deploy
+    ddev outpost pull --from prod --db --mode match    # plus the commit live when the backup was taken
+    ddev outpost pull --from prod --files
+    ddev outpost undo                                  # restore the pre-pull snapshot
+    ddev outpost undo --code
+
+## Database server
+
+Production is MySQL 8 (Aurora), and its dumps use `utf8mb4_0900_ai_ci`.
+Outpost checks that collation against your local server before dropping
+anything, and refuses if the import would fail. To match production,
+recreate the project DB as MySQL 8.0. This destroys the local DB:
+
+    ddev delete -O && ddev config --database=mysql:8.0 && ddev start
+
+## Remove
+
+    ddev add-on remove outpost
+
+This removes the binary and generated files. `.ddev/outpost/` keeps the
+state DB and snapshots; delete it yourself if you want them gone.
+
+## Tests
+
+`tests/test.bats` installs the add-on into a throwaway Drupal 11 project and
+checks the daemon through the router (401 without the secret, 200 with it),
+the secret's permissions, and that removal keeps state. CI runs it on amd64
+and arm64 against DDEV stable and HEAD, on every PR and nightly.

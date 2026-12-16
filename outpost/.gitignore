@@ -1,0 +1,7 @@
+#ddev-generated
+# Binary, API secret, state DB, lock and DB snapshots (which may hold
+# sanitized-but-real data) never belong in git.
+*
+!.gitignore
+!daemon.sh
+!install-binary.sh
