@@ -1,7 +1,8 @@
 #ddev-generated
 # Credentials stay on the host: ~/.aws is mounted read-only, and Outpost
-# selects a profile by name only. Set AWS_PROFILE (and GITHUB_TOKEN for the
-# GitHub Deployments probe) in .ddev/.env, which DDEV doesn't commit by default.
+# selects a profile by name only: aws.profile in .outpost.yml, or else
+# AWS_PROFILE. Put AWS_PROFILE (and GITHUB_TOKEN for the GitHub Deployments
+# probe) in .ddev/.env, which DDEV doesn't commit by default.
 services:
   web:
     volumes:

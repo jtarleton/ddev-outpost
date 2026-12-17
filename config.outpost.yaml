@@ -17,4 +17,6 @@ hooks:
   post-start:
     # The host's ~/.aws is mounted read-only at /mnt/outpost-aws; the AWS SDK
     # also looks for SSO token caches under ~/.aws, so link it there.
+    # daemon.sh does the same (it can start first); this covers `ddev ssh`.
     - exec: '[ -e "$HOME/.aws" ] || ln -s /mnt/outpost-aws "$HOME/.aws"'
+    - exec: 'mkdir -p "$HOME/.local/bin" && ln -sf /var/www/html/.ddev/outpost/bin/outpostd "$HOME/.local/bin/outpost"'

@@ -19,6 +19,8 @@ This installs:
 - A supervised daemon (`web_extra_daemons`) serving the API at
   `https://<project>.ddev.site:8766`. It idles until `.outpost.yml` exists.
 - A read-only mount of the host's `~/.aws`.
+- `outpost` on the web container's PATH, so inside `ddev ssh` you can run
+  `outpost status` without the `ddev` prefix.
 
 To use a local build before a release exists:
 
@@ -28,12 +30,17 @@ To use a local build before a release exists:
 ## Credentials
 
 Credentials stay on the host. Outpost picks an AWS profile by name and never
-reads keys from config.
+reads keys from config. Name the profile in `.outpost.yml`
+(`defaults.aws.profile: outpost`, or per source), or set `AWS_PROFILE`:
 
     aws configure sso --profile outpost      # or: aws configure --profile outpost
-    echo 'AWS_PROFILE=outpost' >> .ddev/.env
+    echo 'AWS_PROFILE=outpost' >> .ddev/.env # only if .outpost.yml doesn't name it
     echo 'GITHUB_TOKEN=…' >> .ddev/.env      # for the GitHub Deployments version probe
     ddev restart
+
+Check the profile on the host first: `aws sts get-caller-identity --profile
+outpost`. Changes to `~/.aws` (new keys, `aws sso login`) are picked up
+without a restart: outpostd reloads the profile when credentials fail.
 
 The profile needs nothing beyond this minimal IAM policy:
 

@@ -30,6 +30,13 @@ health_checks() {
   [ "$status" -eq 0 ]
   [[ "$output" == outpostd* ]]
 
+  # Also on PATH inside the container, and ~/.aws points at the mount.
+  run ddev exec outpost version
+  [ "$status" -eq 0 ]
+  [[ "$output" == outpostd* ]]
+  run ddev exec readlink '$HOME/.aws'
+  [ "$output" = "/mnt/outpost-aws" ]
+
   # The daemon idles without .outpost.yml, then serves once one exists.
   cat > .outpost.yml <<'YAML'
 version: 1

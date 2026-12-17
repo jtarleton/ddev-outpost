@@ -26,7 +26,8 @@ post_install_actions:
     echo "Outpost installed. Next:"
     echo "  1. Add .outpost.yml to the project root (see https://github.com/jtarleton/outpost)."
     echo "  2. On the host: aws configure sso --profile outpost  (or aws configure --profile outpost)"
-    echo "     and put AWS_PROFILE=outpost (and GITHUB_TOKEN=...) in .ddev/.env"
+    echo "     and name it in .outpost.yml (defaults.aws.profile: outpost) or put AWS_PROFILE=outpost"
+    echo "     in .ddev/.env (GITHUB_TOKEN=... goes there too)"
     echo "  3. ddev restart && ddev outpost status"
     echo "  4. Optional dashboard: see https://github.com/jtarleton/drupal-outpost"
 
