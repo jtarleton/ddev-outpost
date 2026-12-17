@@ -29,7 +29,7 @@ post_install_actions:
     echo "     and name it in .outpost.yml (defaults.aws.profile: outpost) or put AWS_PROFILE=outpost"
     echo "     in .ddev/.env (GITHUB_TOKEN=... goes there too)"
     echo "  3. ddev restart && ddev outpost status"
-    echo "  4. Optional dashboard: see https://github.com/jtarleton/drupal-outpost"
+    echo "  4. Optional dashboard: see https://www.drupal.org/project/outpost"
 
 removal_actions:
   - |

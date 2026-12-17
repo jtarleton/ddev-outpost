@@ -71,12 +71,11 @@ A code pull over SSH needs `ddev auth ssh`.
 
 ### Dashboard
 
-The optional [Drupal module](https://github.com/jtarleton/drupal-outpost)
-adds a drag-and-drop dashboard at `/admin/outpost`, with a live log streamed
-from outpostd on port 8766:
+The optional [Outpost module](https://www.drupal.org/project/outpost) adds a
+drag-and-drop dashboard at `/admin/outpost`, with a live log streamed from
+outpostd on port 8766:
 
-    ddev composer config repositories.outpost vcs https://github.com/jtarleton/drupal-outpost
-    ddev composer require --dev jtarleton/drupal-outpost
+    ddev composer require --dev drupal/outpost
     ddev drush pm:install outpost
 
 ## Database server
