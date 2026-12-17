@@ -101,3 +101,8 @@ state DB and snapshots; delete it yourself if you want them gone.
 checks the daemon through the router (401 without the secret, 200 with it),
 the secret's permissions, and that removal keeps state. CI runs it on amd64
 and arm64 against DDEV stable and HEAD, on every PR and nightly.
+
+## License
+
+Apache License 2.0; see [LICENSE](LICENSE). The Drupal dashboard module,
+[Outpost](https://www.drupal.org/project/outpost), is GPL-2.0-or-later.
