@@ -62,12 +62,23 @@ A code pull over SSH needs `ddev auth ssh`.
     ddev outpost undo                                  # restore the pre-pull snapshot
     ddev outpost undo --code
 
+### Dashboard
+
+The optional [Drupal module](https://github.com/jtarleton/drupal-outpost)
+adds a drag-and-drop dashboard at `/admin/outpost`, with a live log streamed
+from outpostd on port 8766:
+
+    ddev composer config repositories.outpost vcs https://github.com/jtarleton/drupal-outpost
+    ddev composer require --dev jtarleton/drupal-outpost
+    ddev drush pm:install outpost
+
 ## Database server
 
-Production is MySQL 8 (Aurora), and its dumps use `utf8mb4_0900_ai_ci`.
-Outpost checks that collation against your local server before dropping
-anything, and refuses if the import would fail. To match production,
-recreate the project DB as MySQL 8.0. This destroys the local DB:
+Dumps from MySQL 8 (Aurora, for example) use `utf8mb4_0900_ai_ci`, which
+older MariaDB servers can't import. Outpost checks the collation against your
+local server before dropping anything, and refuses if the import would fail.
+To match a MySQL 8 remote, recreate the project DB as MySQL 8.0. This destroys
+the local DB:
 
     ddev delete -O && ddev config --database=mysql:8.0 && ddev start
 

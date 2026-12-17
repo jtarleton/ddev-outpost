@@ -17,8 +17,8 @@ post_install_actions:
   - |
     #ddev-description:Check the project database server
     if [ -f config.yaml ] && grep -Eq '^\s*type:\s*mariadb' config.yaml; then
-      echo "Note: this project uses MariaDB. Production is MySQL 8 (Aurora); Outpost checks the"
-      echo "collation at pull time and refuses if the import would fail. To match production:"
+      echo "Note: this project uses MariaDB. If your remote runs MySQL 8 (e.g. Aurora), Outpost"
+      echo "checks the collation before any pull and refuses if the import would fail. To match:"
       echo "  ddev delete -O && ddev config --database=mysql:8.0 && ddev start   (destroys the local DB)"
     fi
   - |
@@ -28,6 +28,7 @@ post_install_actions:
     echo "  2. On the host: aws configure sso --profile outpost  (or aws configure --profile outpost)"
     echo "     and put AWS_PROFILE=outpost (and GITHUB_TOKEN=...) in .ddev/.env"
     echo "  3. ddev restart && ddev outpost status"
+    echo "  4. Optional dashboard: see https://github.com/jtarleton/drupal-outpost"
 
 removal_actions:
   - |
